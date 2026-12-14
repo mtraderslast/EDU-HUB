@@ -90,7 +90,6 @@ export default function EnrolledCoursesTable() {
                             <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
                                 {courses.map((item) => (
                                     <Fragment key={item._id}>
-                                        {/* Main Row */}
                                         <tr className="hover:bg-white dark:hover:bg-slate-800/30 transition-colors group">
                                             <td className="px-6 py-5">
                                                 <div className="flex items-center gap-4">
@@ -156,7 +155,6 @@ export default function EnrolledCoursesTable() {
 
                                             <td className="px-6 py-5">
                                                 <div className="flex items-center justify-end gap-3">
-                                                    {/* Details Toggle Button */}
                                                     <button
                                                         onClick={() => toggleRow(item._id)}
                                                         className="p-2 text-slate-400 hover:text-[#04cccc] hover:bg-[#04cccc]/10 rounded-lg transition-colors"
@@ -182,14 +180,12 @@ export default function EnrolledCoursesTable() {
                                             </td>
                                         </tr>
 
-                                        {/* Expandable Details Row */}
                                         {expandedRow === item._id && (
                                             <tr className="bg-white dark:bg-slate-900/50">
                                                 <td colSpan="4" className="p-0">
                                                     <div className="px-6 py-6 border-t border-slate-100 dark:border-slate-800">
                                                         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
 
-                                                            {/* Column 1: Payment & Gateway Info */}
                                                             <div className="space-y-4">
                                                                 <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider border-b border-slate-200 dark:border-slate-800 pb-2">Receipt Info</h4>
                                                                 <div className="space-y-2">
@@ -214,7 +210,6 @@ export default function EnrolledCoursesTable() {
                                                                 </div>
                                                             </div>
 
-                                                            {/* Column 2: Course Meta */}
                                                             <div className="space-y-4">
                                                                 <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider border-b border-slate-200 dark:border-slate-800 pb-2">Course Overview</h4>
                                                                 <div className="space-y-3">
@@ -222,6 +217,13 @@ export default function EnrolledCoursesTable() {
                                                                         <div className="flex items-start gap-2 text-sm text-slate-600 dark:text-slate-300">
                                                                             <Clock className="w-4 h-4 mt-0.5 shrink-0 text-[#04cccc]" />
                                                                             <span>{item.courseDetails.duration}</span>
+                                                                        </div>
+                                                                    )}
+
+                                                                    {Number(item.courseDetails?.lessonCount) > 0 && (
+                                                                        <div className="flex items-start gap-2 text-sm text-slate-600 dark:text-slate-300">
+                                                                            <PlayCircle className="w-4 h-4 mt-0.5 shrink-0 text-[#04cccc]" />
+                                                                            <span>{item.courseDetails.lessonCount} lessons</span>
                                                                         </div>
                                                                     )}
 
@@ -240,7 +242,6 @@ export default function EnrolledCoursesTable() {
                                                                 </div>
                                                             </div>
 
-                                                            {/* Column 3: What You'll Learn */}
                                                             {item.courseDetails?.whatYouWillLearn?.length > 0 && (
                                                                 <div className="space-y-4">
                                                                     <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider border-b border-slate-200 dark:border-slate-800 pb-2">Key Learnings</h4>

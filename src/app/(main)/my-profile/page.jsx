@@ -79,7 +79,7 @@ function MyProfile() {
     };
 
     return (
-        <section className="w-full pt-25 bg-slate-50 dark:bg-slate-950 py-12 px-4 sm:px-6 lg:px-8">
+        <section className="w-full pt-25 bg-white dark:bg-black py-12 px-4 sm:px-6 lg:px-8 transition-colors duration-300">
             <div className="max-w-3xl mx-auto space-y-6">
 
                 {/* Back Button */}
@@ -99,7 +99,7 @@ function MyProfile() {
                     {!isEditing && (
                         <button
                             onClick={handleEditProfile}
-                            className="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium text-sm transition-colors shadow-sm cursor-pointer"
+                            className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-[#04cccc] to-[#15a3a3] hover:opacity-90 text-white rounded-lg font-medium text-sm transition-all shadow-md shadow-[#04cccc]/20 cursor-pointer"
                         >
                             <Edit2 size={16} /> Edit Profile
                         </button>
@@ -107,10 +107,10 @@ function MyProfile() {
                 </div>
 
                 {/* Profile Card */}
-                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
+                <div className="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
 
                     {/* Banner Gradient */}
-                    <div className="h-32 bg-gradient-to-r from-indigo-500 via-purple-500 to-indigo-600"></div>
+                    <div className="h-32 bg-gradient-to-r from-[#04cccc] to-[#15a3a3]"></div>
 
                     {/* Profile Content */}
                     <div className="px-6 pb-8 sm:px-8">
@@ -166,7 +166,7 @@ function MyProfile() {
                                             <input
                                                 {...register("name", { required: "Full name is required" })}
                                                 type="text"
-                                                className={`w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800/60 border rounded-lg text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all ${errors.name ? "border-red-500" : "border-slate-200 dark:border-slate-700"
+                                                className={`w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800/60 border rounded-lg text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#04cccc]/30 focus:border-[#04cccc] transition-all ${errors.name ? "border-red-500" : "border-slate-200 dark:border-slate-700"
                                                     }`}
                                                 placeholder="Enter your full name"
                                             />
@@ -186,7 +186,7 @@ function MyProfile() {
                                             <input
                                                 {...register("phone", { required: "Phone number is required" })}
                                                 type="text"
-                                                className={`w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800/60 border rounded-lg text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all ${errors.phone ? "border-red-500" : "border-slate-200 dark:border-slate-700"
+                                                className={`w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800/60 border rounded-lg text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#04cccc]/30 focus:border-[#04cccc] transition-all ${errors.phone ? "border-red-500" : "border-slate-200 dark:border-slate-700"
                                                     }`}
                                                 placeholder="Enter phone number"
                                             />
@@ -206,7 +206,7 @@ function MyProfile() {
                                             <input
                                                 {...register("image")}
                                                 type="text"
-                                                className="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
+                                                className="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#04cccc]/30 focus:border-[#04cccc] transition-all"
                                                 placeholder="https://example.com/avatar.jpg"
                                             />
                                         </div>
@@ -223,7 +223,7 @@ function MyProfile() {
                                     <button
                                         type="submit"
                                         disabled={isUpdating}
-                                        className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold text-sm disabled:opacity-50 transition-colors shadow-sm cursor-pointer"
+                                        className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-gradient-to-r from-[#04cccc] to-[#15a3a3] hover:opacity-90 text-white rounded-lg font-semibold text-sm disabled:opacity-50 transition-all shadow-md shadow-[#04cccc]/20 cursor-pointer"
                                     >
                                         {isUpdating ? (
                                             <>
@@ -257,7 +257,7 @@ function MyProfile() {
                                             Full Name
                                         </p>
                                         <div className="flex items-center gap-2.5">
-                                            <User className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                                            <User className="w-4 h-4 text-[#04cccc]" />
                                             <span className="font-semibold text-slate-900 dark:text-white text-sm">
                                                 {user?.name || "Not provided"}
                                             </span>
@@ -270,7 +270,7 @@ function MyProfile() {
                                             Phone Number
                                         </p>
                                         <div className="flex items-center gap-2.5">
-                                            <Phone className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                                            <Phone className="w-4 h-4 text-[#04cccc]" />
                                             <span className="font-semibold text-slate-900 dark:text-white text-sm">
                                                 {user?.phone || "Not added yet"}
                                             </span>
@@ -282,11 +282,11 @@ function MyProfile() {
                         )}
 
                         {/* Security Notice Footer */}
-                        <div className="mt-8 p-4 bg-indigo-50/60 dark:bg-indigo-950/20 border border-indigo-100 dark:border-indigo-900/30 rounded-xl flex gap-3">
-                            <Shield className="w-5 h-5 text-indigo-600 dark:text-indigo-400 flex-shrink-0 mt-0.5" />
-                            <div className="text-sm text-indigo-950 dark:text-indigo-300">
+                        <div className="mt-8 p-4 bg-[#04cccc]/10 dark:bg-[#04cccc]/10 border border-[#04cccc]/20 rounded-xl flex gap-3">
+                            <Shield className="w-5 h-5 text-[#0f766e] dark:text-[#04cccc] flex-shrink-0 mt-0.5" />
+                            <div className="text-sm text-slate-800 dark:text-slate-200">
                                 <p className="font-semibold mb-0.5">Data Privacy & Security</p>
-                                <p className="text-xs text-indigo-700/80 dark:text-indigo-400/80">
+                                <p className="text-xs text-slate-600 dark:text-slate-400">
                                     Your personal information is stored securely and never shared without your permission.
                                 </p>
                             </div>
