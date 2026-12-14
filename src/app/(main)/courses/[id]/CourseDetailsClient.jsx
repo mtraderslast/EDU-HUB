@@ -2,14 +2,17 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, Clock, Award, BarChart, Tag, ShieldCheck, ChevronRight, Star, Sparkles, UserCheck, ListChecks } from "lucide-react";
+import { CheckCircle2, Clock, Award, BarChart, Tag, ShieldCheck, ChevronRight, Star, Sparkles, UserCheck, ListChecks, Lock, Play, X } from "lucide-react";
 import EnrollButton from "./EnrollButton";
 import { fetchCourseDetails, unwrapCourse } from "@/lib/action/course";
+import { lessonKey } from "@/lib/lessons";
+import { toYouTubeEmbedUrl } from "@/lib/youtube";
 import BackButton from "./BackButton";
 
 export default function CourseDetailsClient({ id }) {
     const [course, setCourse] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [activeLessonKey, setActiveLessonKey] = useState("");
 
     useEffect(() => {
         let active = true;
@@ -39,6 +42,37 @@ export default function CourseDetailsClient({ id }) {
             active = false;
         };
     }, [id]);
+
+    const lessons = Array.isArray(course?.lessons)
+        ? [...course.lessons].sort((left, right) => (left.order ?? 0) - (right.order ?? 0))
+        : [];
+    const previewCount = lessons.filter((lesson) => lesson.isPreview).length;
+    const activeLesson = lessons.find((lesson, index) => lessonKey(lesson, index) === activeLessonKey) || null;
+    const previewEmbed = toYouTubeEmbedUrl(activeLesson?.isPreview ? activeLesson.videoUrl : null);
+
+    const playLesson = (lesson, index) => {
+        if (!lesson?.isPreview || !lesson.videoUrl) return;
+        setActiveLessonKey(lessonKey(lesson, index));
+    };
+
+    const closePreview = () => setActiveLessonKey("");
+
+    useEffect(() => {
+        if (!previewEmbed) return undefined;
+
+        const onKeyDown = (event) => {
+            if (event.key === "Escape") closePreview();
+        };
+
+        const previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = "hidden";
+        window.addEventListener("keydown", onKeyDown);
+
+        return () => {
+            document.body.style.overflow = previousOverflow;
+            window.removeEventListener("keydown", onKeyDown);
+        };
+    }, [previewEmbed]);
 
     if (loading) {
         return (
@@ -131,6 +165,70 @@ export default function CourseDetailsClient({ id }) {
                             </p>
                         </section>
 
+                        {lessons.length > 0 && (
+                            <section className="space-y-4">
+                                <div className="flex flex-wrap items-end justify-between gap-3 border-b border-slate-200 pb-2 dark:border-slate-800">
+                                    <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+                                        Course content
+                                    </h2>
+                                    <p className="text-sm text-slate-500 dark:text-slate-400">
+                                        {lessons.length} {lessons.length === 1 ? "lesson" : "lessons"}
+                                        {previewCount > 0 ? ` · ${previewCount} free ${previewCount === 1 ? "preview" : "previews"}` : ""}
+                                    </p>
+                                </div>
+                                <ol className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800">
+                                    {lessons.map((lesson, index) => {
+                                        const key = lessonKey(lesson, index);
+                                        const canPlay = Boolean(lesson.isPreview && lesson.videoUrl);
+                                        const isActive = key === activeLessonKey;
+                                        const rowClass = `flex w-full items-center gap-3 px-4 py-3.5 text-left cursor-pointer ${isActive
+                                            ? "bg-[#04cccc]/15"
+                                            : canPlay
+                                                ? "bg-[#04cccc]/5 hover:bg-[#04cccc]/10"
+                                                : "bg-white dark:bg-slate-950"
+                                            }`;
+                                        const body = (
+                                            <>
+                                                <span className="w-6 shrink-0 text-sm font-semibold text-slate-400">
+                                                    {index + 1}
+                                                </span>
+                                                <span className="min-w-0 flex-1">
+                                                    <span className="block truncate text-sm font-semibold text-slate-800 dark:text-slate-100">
+                                                        {lesson.title}
+                                                    </span>
+                                                    <span className="mt-0.5 flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                                                        {lesson.duration && <span>{lesson.duration}</span>}
+                                                        {canPlay ? (
+                                                            <span className="font-bold uppercase tracking-wide text-[#04cccc]">Preview</span>
+                                                        ) : (
+                                                            <span>Locked</span>
+                                                        )}
+                                                    </span>
+                                                </span>
+                                                {canPlay ? (
+                                                    <Play className="h-4 w-4 shrink-0 text-[#04cccc]" />
+                                                ) : (
+                                                    <Lock className="h-4 w-4 shrink-0 text-slate-400" />
+                                                )}
+                                            </>
+                                        );
+
+                                        return (
+                                            <li key={key} className="border-b border-slate-200 last:border-b-0 dark:border-slate-800">
+                                                {canPlay ? (
+                                                    <button type="button" onClick={() => playLesson(lesson, index)} className={rowClass}>
+                                                        {body}
+                                                    </button>
+                                                ) : (
+                                                    <div className={`${rowClass} cursor-not-allowed`}>{body}</div>
+                                                )}
+                                            </li>
+                                        );
+                                    })}
+                                </ol>
+                            </section>
+                        )}
+
                         {course.whatYouWillLearn?.length > 0 && (
                             <section className="space-y-6">
                                 <h2 className="text-2xl font-bold tracking-tight pb-2 border-b border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100">
@@ -205,11 +303,11 @@ export default function CourseDetailsClient({ id }) {
 
                     <div className="lg:col-span-4 lg:sticky lg:top-8">
                         <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 p-6 space-y-6 shadow-sm">
-                            <div className="relative aspect-video rounded-xl overflow-hidden bg-slate-800 border border-slate-200 dark:border-slate-800">
+                            <div className="relative aspect-video overflow-hidden rounded-xl border border-slate-200 bg-slate-200 dark:border-slate-800 dark:bg-slate-800">
                                 <img
                                     src={course.image}
                                     alt={course.title}
-                                    className="w-full h-full object-cover"
+                                    className="h-full w-full object-cover"
                                 />
                             </div>
 
@@ -231,6 +329,12 @@ export default function CourseDetailsClient({ id }) {
                                         <Clock className="w-4 h-4 text-[#04cccc]" />
                                         <span>{course.duration}</span>
                                     </li>
+                                    {lessons.length > 0 && (
+                                        <li className="flex items-center gap-2.5">
+                                            <Play className="w-4 h-4 text-[#04cccc]" />
+                                            <span>{lessons.length} on-demand {lessons.length === 1 ? "lesson" : "lessons"}</span>
+                                        </li>
+                                    )}
                                     <li className="flex items-center gap-2.5">
                                         <BarChart className="w-4 h-4 text-[#04cccc]" />
                                         <span>Level: {course.level}</span>
@@ -251,6 +355,52 @@ export default function CourseDetailsClient({ id }) {
                     </div>
                 </div>
             </div>
+
+            {previewEmbed && (
+                <div
+                    className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-900/40 p-4 sm:p-8 dark:bg-black/70"
+                    onClick={closePreview}
+                    role="presentation"
+                >
+                    <div
+                        role="dialog"
+                        aria-modal="true"
+                        aria-label={activeLesson?.title || "Free preview"}
+                        className="w-full max-w-5xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-950"
+                        onClick={(event) => event.stopPropagation()}
+                    >
+                        <div className="flex items-center justify-between gap-4 border-b border-slate-200 bg-white px-4 py-3 sm:px-5 dark:border-slate-800 dark:bg-slate-950">
+                            <div className="min-w-0">
+                                <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#04cccc]">
+                                    Free preview
+                                </p>
+                                <h3 className="truncate text-sm font-semibold text-slate-900 sm:text-base dark:text-slate-100">
+                                    {activeLesson?.title}
+                                </h3>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={closePreview}
+                                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white"
+                                aria-label="Close preview"
+                            >
+                                <X className="h-5 w-5" />
+                            </button>
+                        </div>
+                        <div className="aspect-video bg-black">
+                            <iframe
+                                key={previewEmbed}
+                                src={`${previewEmbed}&autoplay=1`}
+                                title={activeLesson?.title || course.title}
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                allowFullScreen
+                                referrerPolicy="strict-origin-when-cross-origin"
+                                className="h-full w-full border-0"
+                            />
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

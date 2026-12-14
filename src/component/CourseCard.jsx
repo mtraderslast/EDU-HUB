@@ -32,9 +32,15 @@ export default function CourseCard({ course }) {
                     {course.title}
                 </h3>
 
-                <p className="text-sm text-slate-600 dark:text-slate-400 line-clamp-2 mb-6 flex-grow leading-relaxed">
+                <p className="text-sm text-slate-600 dark:text-slate-400 line-clamp-2 mb-4 flex-grow leading-relaxed">
                     {course.description}
                 </p>
+
+                {Number(course.lessonCount) > 0 && (
+                    <p className="mb-4 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                        {course.lessonCount} {Number(course.lessonCount) === 1 ? 'lesson' : 'lessons'}
+                    </p>
+                )}
 
                 {/* Price and Footer CTA */}
                 <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between mt-auto">

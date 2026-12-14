@@ -1,6 +1,7 @@
 "use client";
 import { createCourse } from '@/lib/action/course';
-import { isYouTubeUrl } from '@/lib/youtube';
+import LessonEditor from '@/component/LessonEditor';
+import { emptyLesson, lessonsForSubmit, validateLessons } from '@/lib/lessons';
 import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import Swal from 'sweetalert2';
@@ -12,7 +13,6 @@ export default function AddCourseForm() {
             category: 'Development',
             description: '',
             image: '',
-            videoUrl: '',
             price: '',
             duration: '',
             level: 'Beginner',
@@ -29,16 +29,25 @@ export default function AddCourseForm() {
     const [targetAudience, setTargetAudience] = useState([]);
     const [requirements, setRequirements] = useState([]);
     const [tags, setTags] = useState([]);
+    const [lessons, setLessons] = useState([emptyLesson(false)]);
+    const [lessonError, setLessonError] = useState('');
     const [loading, setLoading] = useState(false);
 
     // Form Submit Handler
     const onSubmit = async (data) => {
         setLoading(true);
 
+        const validationError = validateLessons(lessons);
+        if (validationError) {
+            setLessonError(validationError);
+            setLoading(false);
+            return;
+        }
+
         const finalData = {
             ...data,
             price: Number(data.price),
-            videoUrl: data.videoUrl.trim(),
+            lessons: lessonsForSubmit(lessons),
             whatYouWillLearn,
             targetAudience,
             requirements,
@@ -63,6 +72,8 @@ export default function AddCourseForm() {
                 setTargetAudience([]);
                 setRequirements([]);
                 setTags([]);
+                setLessons([emptyLesson(false)]);
+                setLessonError('');
             }
         } catch (error) {
             console.error('Failed to create course:', error);
@@ -184,25 +195,14 @@ export default function AddCourseForm() {
                     {errors.image && <p className="text-red-500 text-xs mt-1">{errors.image.message}</p>}
                 </div>
 
-                {/* YouTube Video URL */}
-                <div>
-                    <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
-                        YouTube Video URL *
-                    </label>
-                    <input
-                        {...register('videoUrl', {
-                            required: 'YouTube video URL is required',
-                            validate: (value) => isYouTubeUrl(value.trim()) || 'Please provide a valid YouTube video URL'
-                        })}
-                        type="url"
-                        className="w-full p-3 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#04cccc]"
-                        placeholder="https://www.youtube.com/watch?v=..."
-                    />
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                        Paid or unlisted YouTube link. Students can watch it only after enrollment.
-                    </p>
-                    {errors.videoUrl && <p className="text-red-500 text-xs mt-1">{errors.videoUrl.message}</p>}
-                </div>
+                <LessonEditor
+                    lessons={lessons}
+                    setLessons={(next) => {
+                        setLessons(next);
+                        if (lessonError) setLessonError('');
+                    }}
+                    error={lessonError}
+                />
 
                 {/* Description */}
                 <div>
